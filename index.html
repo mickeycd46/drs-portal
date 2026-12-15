@@ -2328,10 +2328,10 @@ function nbSetPending(a){ try{ localStorage.setItem(nbPendKey(), JSON.stringify(
 
 async function startNoti(){
   if(noti.started || !currentCode || !currentToken) return;
-  const code = currentCode; noti.started = true; noti.code = code; noti.live = false; noti.reported = false;
+  const code = String(currentCode); noti.started = true; noti.code = code; noti.live = false; noti.reported = false;
   nbPending().forEach(b => noti.acked.add(b));
   clearTimeout(noti.dogT);
-  noti.dogT = setTimeout(() => { if(!noti.live && currentCode === code) nbFallback("timeout", "no snapshot in 15s"); }, 15000);
+  noti.dogT = setTimeout(() => { if(!noti.live && String(currentCode) === code) nbFallback("timeout", "no snapshot in 15s"); }, 15000);
   let stage = "sdk";
   try{
     await fbReady();
@@ -2350,7 +2350,7 @@ async function startNoti(){
       stage = "signin";
       await auth.signInWithCustomToken(tk);
     }
-    if(currentCode !== code){ noti.started = false; return; }
+    if(String(currentCode) !== code){ noti.started = false; return; }
     stage = "listen";
     noti.unsub = firebase.firestore().collection("noti_inbox").doc(code).collection("items")
       .orderBy("createdAt", "desc").limit(40)
